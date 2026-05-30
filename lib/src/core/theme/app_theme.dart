@@ -13,10 +13,14 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.surface,
-      fontFamily: 'Source Serif 4',
-      appBarTheme: AppBarTheme(
-        backgroundColor: colorScheme.surface,
+      fontFamily: 'Roboto',
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.surface,
         foregroundColor: AppColors.ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: AppColors.surface,
+        shadowColor: Colors.transparent,
       ),
     );
   }
@@ -31,10 +35,14 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.surfaceDark,
-      fontFamily: 'Source Serif 4',
+      fontFamily: 'Roboto',
       appBarTheme: AppBarTheme(
-        backgroundColor: colorScheme.surface,
+        backgroundColor: AppColors.surfaceDark,
         foregroundColor: colorScheme.onSurface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: AppColors.surfaceDark,
+        shadowColor: Colors.transparent,
       ),
     );
   }

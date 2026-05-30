@@ -113,6 +113,18 @@ class PlayerCubit extends Cubit<PlayerState> {
     emit(state.copyWith(errorMessage: null));
   }
 
+  void setReciter({
+    required String reciterCode,
+    required String reciterName,
+  }) {
+    emit(
+      state.copyWith(
+        reciterCode: reciterCode,
+        reciterName: reciterName,
+      ),
+    );
+  }
+
   Future<void> playSurah({
     required int surahNumber,
     required String surahName,
@@ -125,6 +137,28 @@ class PlayerCubit extends Cubit<PlayerState> {
       reciterCode: reciterCode,
       reciterName: reciterName,
     );
+    await _player.play();
+  }
+
+  Future<void> playSurahFromAyah({
+    required int surahNumber,
+    required String surahName,
+    required String reciterCode,
+    required String reciterName,
+    required int ayahNumberInSurah,
+  }) async {
+    if (state.surahNumber != surahNumber || _ayahNumbers.isEmpty) {
+      await loadSurah(
+        surahNumber: surahNumber,
+        surahName: surahName,
+        reciterCode: reciterCode,
+        reciterName: reciterName,
+      );
+    }
+
+    final safeIndex = ayahNumberInSurah <= 1 ? 0 : ayahNumberInSurah - 1;
+    final index = safeIndex.clamp(0, _ayahNumbers.length - 1);
+    await _player.seek(Duration.zero, index: index);
     await _player.play();
   }
 

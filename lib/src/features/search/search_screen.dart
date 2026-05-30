@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:quran_music/src/features/shared/widgets/appbar_widget.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -104,18 +105,10 @@ class _SearchScreenState extends State<SearchScreen> {
     _saveRecentSearches();
   }
 
-  String _displayName(ReciterEditionModel reciter) {
-    if (reciter.englishName.trim().isNotEmpty) {
-      return reciter.englishName.trim();
-    }
-
-    return reciter.name.trim();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Al-Quran')),
+      appBar: AppBaWidget(),
       body: SafeArea(
         child: Column(
           children: [
@@ -129,17 +122,20 @@ class _SearchScreenState extends State<SearchScreen> {
                     onChanged: _updateQuery,
                     onSubmitted: _submitQuery,
                   ),
-                  const SizedBox(height: 24),
-                  _SectionHeader(
-                    title: 'RECENT SEARCHES',
-                    trailing: TextButton(
-                      onPressed: _recentSearches.isEmpty
-                          ? null
-                          : _clearRecentSearches,
-                      child: const Text('Clear All'),
+
+                  if (_recentSearches.isNotEmpty) ...[
+                    const SizedBox(height: 24),
+                    _SectionHeader(
+                      title: 'RECENT SEARCHES',
+                      trailing: TextButton(
+                        onPressed: _recentSearches.isEmpty
+                            ? null
+                            : _clearRecentSearches,
+                        child: const Text('Clear All'),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
+                    const SizedBox(height: 12),
+                  ],
                   Wrap(
                     spacing: 10,
                     runSpacing: 10,

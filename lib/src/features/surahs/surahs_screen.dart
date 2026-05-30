@@ -5,8 +5,11 @@ import 'package:quran_music/src/core/theme/app_colors.dart';
 import 'package:quran_music/src/data/models/surah_model.dart';
 import 'package:quran_music/src/features/player/bloc/player_cubit.dart';
 import 'package:quran_music/src/features/player/widgets/mini_player_bar.dart';
+import 'package:quran_music/src/features/search/bloc/reciters_cubit.dart';
+import 'package:quran_music/src/features/shared/widgets/appbar_widget.dart';
 import 'package:quran_music/src/features/surahs/bloc/surahs_cubit.dart';
 import 'package:quran_music/src/features/surahs/bloc/surahs_state.dart';
+import 'package:quran_music/src/features/surahs/surah_detail_screen.dart';
 
 class SurahsScreen extends StatefulWidget {
   const SurahsScreen({super.key});
@@ -38,7 +41,7 @@ class _SurahsScreenState extends State<SurahsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Al-Quran')),
+      appBar: AppBaWidget(),
       body: SafeArea(
         child: Column(
           children: [
@@ -117,7 +120,7 @@ class _SearchField extends StatelessWidget {
         hintText: 'Search Surah, number or juz...',
         prefixIcon: const Icon(Icons.search),
         filled: true,
-        fillColor: const Color(0xFFF6F5F3),
+        fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(vertical: 16),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
@@ -147,15 +150,14 @@ class _SurahCard extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: () {
-        final playerState = context.read<PlayerCubit>().state;
-        final reciterCode = playerState.reciterCode ?? 'ar.alafasy';
-        final reciterName = playerState.reciterName ?? 'Mishary Rashid Alafasy';
-
-        context.read<PlayerCubit>().playSurah(
-          surahNumber: item.number,
-          surahName: item.englishName,
-          reciterCode: reciterCode,
-          reciterName: reciterName,
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => SurahDetailScreen(
+              surah: item,
+              playerCubit: context.read<PlayerCubit>(),
+              recitersCubit: context.read<RecitersCubit>(),
+            ),
+          ),
         );
       },
       child: Container(

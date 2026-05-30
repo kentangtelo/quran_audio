@@ -7,6 +7,7 @@ import 'package:quran_music/src/app/app_assets.dart';
 import 'package:quran_music/src/core/theme/app_colors.dart';
 import 'package:quran_music/src/features/player/bloc/player_cubit.dart';
 import 'package:quran_music/src/features/player/bloc/player_state.dart';
+import 'package:quran_music/src/features/shared/widgets/appbar_widget.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -14,7 +15,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Al-Quran'), centerTitle: false),
+      appBar: AppBaWidget(),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -37,15 +38,6 @@ class HomeScreen extends StatelessWidget {
                     ),
                   );
                 },
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'الفاتحة',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.gold,
-                ),
               ),
               const SizedBox(height: 10),
               BlocBuilder<PlayerCubit, PlayerState>(
