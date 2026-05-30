@@ -113,16 +113,8 @@ class PlayerCubit extends Cubit<PlayerState> {
     emit(state.copyWith(errorMessage: null));
   }
 
-  void setReciter({
-    required String reciterCode,
-    required String reciterName,
-  }) {
-    emit(
-      state.copyWith(
-        reciterCode: reciterCode,
-        reciterName: reciterName,
-      ),
-    );
+  void setReciter({required String reciterCode, required String reciterName}) {
+    emit(state.copyWith(reciterCode: reciterCode, reciterName: reciterName));
   }
 
   Future<void> playSurah({
