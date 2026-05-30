@@ -50,13 +50,14 @@ class PlayerCubit extends Cubit<PlayerState> {
     _surahNames = names;
   }
 
-  Future<void> loadSurah({
+  Future<bool> loadSurah({
     required int surahNumber,
     required String surahName,
     required String reciterCode,
     required String reciterName,
     int bitrate = 128,
   }) async {
+    await _player.stop();
     emit(
       state.copyWith(
         isLoading: true,
@@ -92,7 +93,9 @@ class PlayerCubit extends Cubit<PlayerState> {
         ja.ConcatenatingAudioSource(children: sources),
       );
       emit(state.copyWith(totalAyahs: _ayahNumbers.length));
+      return true;
     } catch (error) {
+      await _player.stop();
       final message = _isAccessDenied(error)
           ? 'Access denied'
           : 'Failed to load audio.';
@@ -103,6 +106,7 @@ class PlayerCubit extends Cubit<PlayerState> {
           errorMessage: message,
         ),
       );
+      return false;
     }
   }
 
@@ -123,12 +127,15 @@ class PlayerCubit extends Cubit<PlayerState> {
     required String reciterCode,
     required String reciterName,
   }) async {
-    await loadSurah(
+    final loaded = await loadSurah(
       surahNumber: surahNumber,
       surahName: surahName,
       reciterCode: reciterCode,
       reciterName: reciterName,
     );
+    if (!loaded) {
+      return;
+    }
     await _player.play();
   }
 
@@ -140,12 +147,15 @@ class PlayerCubit extends Cubit<PlayerState> {
     required int ayahNumberInSurah,
   }) async {
     if (state.surahNumber != surahNumber || _ayahNumbers.isEmpty) {
-      await loadSurah(
+      final loaded = await loadSurah(
         surahNumber: surahNumber,
         surahName: surahName,
         reciterCode: reciterCode,
         reciterName: reciterName,
       );
+      if (!loaded) {
+        return;
+      }
     }
 
     final safeIndex = ayahNumberInSurah <= 1 ? 0 : ayahNumberInSurah - 1;
@@ -168,12 +178,15 @@ class PlayerCubit extends Cubit<PlayerState> {
     if (state.surahNumber == null) {
       final reciterCode = state.reciterCode ?? defaultReciterCode;
       final reciterName = state.reciterName ?? defaultReciterName;
-      await loadSurah(
+      final loaded = await loadSurah(
         surahNumber: defaultSurahNumber,
         surahName: defaultSurahName,
         reciterCode: reciterCode,
         reciterName: reciterName,
       );
+      if (!loaded) {
+        return;
+      }
     }
 
     await _player.play();

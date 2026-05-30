@@ -33,7 +33,16 @@ class SurahDetailScreen extends StatelessWidget {
       ],
       child: Scaffold(
         backgroundColor: AppColors.surface,
-        appBar: AppBar(title: Text(surah.englishName), centerTitle: false),
+        appBar: AppBar(
+          title: Text(
+            surah.englishName,
+            style: const TextStyle(
+              color: AppColors.emerald,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          centerTitle: false,
+        ),
         body: SafeArea(
           child: Column(
             children: [
@@ -104,6 +113,8 @@ class _AyahCard extends StatelessWidget {
             if (reciter == null) {
               return;
             }
+
+            if (!context.mounted) return;
 
             context.read<PlayerCubit>().setReciter(
               reciterCode: reciter.identifier,
