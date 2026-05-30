@@ -162,9 +162,9 @@ class _SearchScreenState extends State<SearchScreen> {
                           builder: (context, reciterState) {
                             final isLoading =
                                 surahState is SurahsLoading ||
-                                    surahState is SurahsInitial ||
-                                    reciterState is RecitersLoading ||
-                                    reciterState is RecitersInitial;
+                                surahState is SurahsInitial ||
+                                reciterState is RecitersLoading ||
+                                reciterState is RecitersInitial;
 
                             if (isLoading) {
                               return const Padding(
@@ -203,8 +203,9 @@ class _SearchScreenState extends State<SearchScreen> {
                                       parsedNumber,
                                     ),
                                     widget: Padding(
-                                      padding:
-                                          const EdgeInsets.only(bottom: 12),
+                                      padding: const EdgeInsets.only(
+                                        bottom: 12,
+                                      ),
                                       child: _SurahResultCard(surah: surah),
                                     ),
                                   ),
@@ -217,8 +218,9 @@ class _SearchScreenState extends State<SearchScreen> {
                                   (reciter) => _ScoredResult(
                                     score: _scoreReciter(reciter, lowered),
                                     widget: Padding(
-                                      padding:
-                                          const EdgeInsets.only(bottom: 12),
+                                      padding: const EdgeInsets.only(
+                                        bottom: 12,
+                                      ),
                                       child: _ReciterCard(reciter: reciter),
                                     ),
                                   ),
@@ -514,15 +516,14 @@ class _SurahResultCard extends StatelessWidget {
       onTap: () {
         final playerState = context.read<PlayerCubit>().state;
         final reciterCode = playerState.reciterCode ?? 'ar.alafasy';
-        final reciterName =
-            playerState.reciterName ?? 'Mishary Rashid Alafasy';
+        final reciterName = playerState.reciterName ?? 'Mishary Rashid Alafasy';
 
         context.read<PlayerCubit>().playSurah(
-              surahNumber: surah.number,
-              surahName: surah.englishName,
-              reciterCode: reciterCode,
-              reciterName: reciterName,
-            );
+          surahNumber: surah.number,
+          surahName: surah.englishName,
+          reciterCode: reciterCode,
+          reciterName: reciterName,
+        );
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -565,10 +566,7 @@ class _SurahResultCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     '${surah.englishNameTranslation} • ${surah.numberOfAyahs} Ayahs',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.black54,
-                    ),
+                    style: const TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                 ],
               ),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quran_music/src/app/app_assets.dart';
@@ -86,27 +88,84 @@ class _Artwork extends StatelessWidget {
   }
 }
 
-class _Waveform extends StatelessWidget {
+class _Waveform extends StatefulWidget {
   const _Waveform();
 
   @override
+  State<_Waveform> createState() => _WaveformState();
+}
+
+class _WaveformState extends State<_Waveform>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  final List<double> _baseHeights = [34, 54, 80, 62, 80, 54, 34];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 90,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          _WaveBar(height: 34, color: AppColors.emerald.withOpacity(0.35)),
-          _WaveBar(height: 54, color: AppColors.emerald.withOpacity(0.55)),
-          _WaveBar(height: 80, color: AppColors.emerald),
-          _WaveBar(height: 62, color: AppColors.gold),
-          _WaveBar(height: 80, color: AppColors.emerald),
-          _WaveBar(height: 54, color: AppColors.emerald.withOpacity(0.55)),
-          _WaveBar(height: 34, color: AppColors.emerald.withOpacity(0.35)),
-        ],
-      ),
+    return BlocBuilder<PlayerCubit, PlayerState>(
+      builder: (context, state) {
+        final isPlaying = state.isPlaying;
+        if (isPlaying) {
+          if (!_controller.isAnimating) {
+            _controller.repeat();
+          }
+        } else if (_controller.isAnimating) {
+          _controller.stop();
+        }
+
+        return SizedBox(
+          height: 90,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              final phase = _controller.value * 2 * math.pi;
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: List.generate(_baseHeights.length, (index) {
+                  final height = _waveHeight(_baseHeights[index], phase, index);
+                  return _WaveBar(height: height, color: _waveColor(index));
+                }),
+              );
+            },
+          ),
+        );
+      },
     );
+  }
+
+  double _waveHeight(double baseHeight, double phase, int index) {
+    final offset = phase + (index * 0.8);
+    final amplitude = 0.55 + 0.45 * math.sin(offset).abs();
+    return baseHeight * amplitude;
+  }
+
+  Color _waveColor(int index) {
+    if (index == 3) {
+      return AppColors.gold;
+    }
+    if (index == 0 || index == 6) {
+      return AppColors.emerald.withOpacity(0.35);
+    }
+    if (index == 1 || index == 5) {
+      return AppColors.emerald.withOpacity(0.55);
+    }
+    return AppColors.emerald;
   }
 }
 

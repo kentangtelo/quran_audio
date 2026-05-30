@@ -8,8 +8,32 @@ import 'package:quran_music/src/features/player/widgets/mini_player_bar.dart';
 import 'package:quran_music/src/features/surahs/bloc/surahs_cubit.dart';
 import 'package:quran_music/src/features/surahs/bloc/surahs_state.dart';
 
-class SurahsScreen extends StatelessWidget {
+class SurahsScreen extends StatefulWidget {
   const SurahsScreen({super.key});
+
+  @override
+  State<SurahsScreen> createState() => _SurahsScreenState();
+}
+
+class _SurahsScreenState extends State<SurahsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      setState(() {
+        _query = _searchController.text;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +46,7 @@ class SurahsScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
                 children: [
-                  _SearchField(),
+                  _SearchField(controller: _searchController),
                   const SizedBox(height: 18),
                   BlocBuilder<SurahsCubit, SurahsState>(
                     builder: (context, state) {
@@ -41,8 +65,21 @@ class SurahsScreen extends StatelessWidget {
                       }
 
                       if (state is SurahsLoaded) {
+                        final filteredSurahs = state.surahs.where((surah) {
+                          final queryLower = _query.toLowerCase();
+                          final surahNameLower = surah.englishName
+                              .toLowerCase();
+                          final translationLower = surah.englishNameTranslation
+                              .toLowerCase();
+                          final surahNumber = surah.number.toString();
+
+                          return surahNameLower.contains(queryLower) ||
+                              translationLower.contains(queryLower) ||
+                              surahNumber.contains(queryLower);
+                        }).toList();
+
                         return Column(
-                          children: state.surahs
+                          children: filteredSurahs
                               .map(
                                 (item) => Padding(
                                   padding: const EdgeInsets.only(bottom: 12),
@@ -68,9 +105,14 @@ class SurahsScreen extends StatelessWidget {
 }
 
 class _SearchField extends StatelessWidget {
+  final TextEditingController controller;
+
+  const _SearchField({required this.controller});
+
   @override
   Widget build(BuildContext context) {
     return TextField(
+      controller: controller,
       decoration: InputDecoration(
         hintText: 'Search Surah, number or juz...',
         prefixIcon: const Icon(Icons.search),
