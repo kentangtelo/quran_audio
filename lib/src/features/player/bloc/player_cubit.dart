@@ -1,0 +1,226 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:just_audio/just_audio.dart' as ja;
+
+import 'package:quran_music/src/data/datasources/quran_api_client.dart';
+import 'package:quran_music/src/features/player/bloc/player_state.dart';
+
+class PlayerCubit extends Cubit<PlayerState> {
+  PlayerCubit(this._player, this._client) : super(PlayerState.initial()) {
+    _playerStateSub = _player.playerStateStream.listen((playerState) {
+      final isLoading =
+          playerState.processingState == ja.ProcessingState.loading ||
+          playerState.processingState == ja.ProcessingState.buffering;
+      emit(
+        state.copyWith(isLoading: isLoading, isPlaying: playerState.playing),
+      );
+    });
+
+    _positionSub = _player.positionStream.listen((position) {
+      emit(state.copyWith(position: position));
+    });
+
+    _durationSub = _player.durationStream.listen((duration) {
+      if (duration != null) {
+        emit(state.copyWith(duration: duration));
+      }
+    });
+
+    _indexSub = _player.currentIndexStream.listen((index) {
+      if (index == null || index < 0 || index >= _ayahNumbers.length) {
+        return;
+      }
+      emit(state.copyWith(ayahNumberInSurah: _ayahNumbersInSurah[index]));
+    });
+  }
+
+  final ja.AudioPlayer _player;
+  final QuranApiClient _client;
+  StreamSubscription<ja.PlayerState>? _playerStateSub;
+  StreamSubscription<Duration>? _positionSub;
+  StreamSubscription<Duration?>? _durationSub;
+  StreamSubscription<int?>? _indexSub;
+  static const int _maxSurahNumber = 114;
+  Map<int, String> _surahNames = const {};
+  List<int> _ayahNumbers = const [];
+  List<int> _ayahNumbersInSurah = const [];
+
+  void setSurahNames(Map<int, String> names) {
+    _surahNames = names;
+  }
+
+  Future<void> loadSurah({
+    required int surahNumber,
+    required String surahName,
+    required String reciterCode,
+    required String reciterName,
+    int bitrate = 128,
+  }) async {
+    emit(
+      state.copyWith(
+        isLoading: true,
+        surahNumber: surahNumber,
+        surahName: surahName,
+        ayahNumberInSurah: 1,
+        reciterCode: reciterCode,
+        reciterName: reciterName,
+        errorMessage: null,
+      ),
+    );
+
+    try {
+      final ayahs = await _client.fetchSurahAyahs(surahNumber);
+      _ayahNumbers = ayahs.map((ayah) => ayah.number).toList();
+      _ayahNumbersInSurah = ayahs.map((ayah) => ayah.numberInSurah).toList();
+
+      final sources = _ayahNumbers
+          .map(
+            (ayahNumber) => ja.AudioSource.uri(
+              Uri.parse(
+                QuranApiClient.buildAyahAudioUrl(
+                  ayahNumber: ayahNumber,
+                  reciterCode: reciterCode,
+                  bitrate: bitrate,
+                ),
+              ),
+            ),
+          )
+          .toList();
+
+      await _player.setAudioSource(
+        ja.ConcatenatingAudioSource(children: sources),
+      );
+      emit(state.copyWith(totalAyahs: _ayahNumbers.length));
+    } catch (error) {
+      final message = _isAccessDenied(error)
+          ? 'Access denied'
+          : 'Failed to load audio.';
+      emit(
+        state.copyWith(
+          isLoading: false,
+          isPlaying: false,
+          errorMessage: message,
+        ),
+      );
+    }
+  }
+
+  void clearError() {
+    if (state.errorMessage == null) {
+      return;
+    }
+    emit(state.copyWith(errorMessage: null));
+  }
+
+  Future<void> playSurah({
+    required int surahNumber,
+    required String surahName,
+    required String reciterCode,
+    required String reciterName,
+  }) async {
+    await loadSurah(
+      surahNumber: surahNumber,
+      surahName: surahName,
+      reciterCode: reciterCode,
+      reciterName: reciterName,
+    );
+    await _player.play();
+  }
+
+  Future<void> playOrPause({
+    required int defaultSurahNumber,
+    required String defaultSurahName,
+    required String defaultReciterCode,
+    required String defaultReciterName,
+  }) async {
+    if (_player.playing) {
+      await _player.pause();
+      return;
+    }
+
+    if (state.surahNumber == null) {
+      final reciterCode = state.reciterCode ?? defaultReciterCode;
+      final reciterName = state.reciterName ?? defaultReciterName;
+      await loadSurah(
+        surahNumber: defaultSurahNumber,
+        surahName: defaultSurahName,
+        reciterCode: reciterCode,
+        reciterName: reciterName,
+      );
+    }
+
+    await _player.play();
+  }
+
+  Future<void> playNext({
+    required int defaultSurahNumber,
+    required String defaultReciterCode,
+    required String defaultReciterName,
+  }) async {
+    if (_player.hasNext) {
+      await _player.seekToNext();
+      await _player.play();
+      return;
+    }
+
+    final current = state.surahNumber ?? defaultSurahNumber;
+    final nextSurah = current >= _maxSurahNumber ? 1 : current + 1;
+    final reciterCode = state.reciterCode ?? defaultReciterCode;
+    final reciterName = state.reciterName ?? defaultReciterName;
+
+    await playSurah(
+      surahNumber: nextSurah,
+      surahName: _fallbackSurahName(nextSurah),
+      reciterCode: reciterCode,
+      reciterName: reciterName,
+    );
+  }
+
+  Future<void> playPrevious({
+    required int defaultSurahNumber,
+    required String defaultReciterCode,
+    required String defaultReciterName,
+  }) async {
+    if (_player.hasPrevious) {
+      await _player.seekToPrevious();
+      await _player.play();
+      return;
+    }
+
+    final current = state.surahNumber ?? defaultSurahNumber;
+    final previousSurah = current <= 1 ? _maxSurahNumber : current - 1;
+    final reciterCode = state.reciterCode ?? defaultReciterCode;
+    final reciterName = state.reciterName ?? defaultReciterName;
+
+    await playSurah(
+      surahNumber: previousSurah,
+      surahName: _fallbackSurahName(previousSurah),
+      reciterCode: reciterCode,
+      reciterName: reciterName,
+    );
+  }
+
+  String _fallbackSurahName(int number) {
+    return _surahNames[number] ?? 'Surah $number';
+  }
+
+  bool _isAccessDenied(Object error) {
+    final message = error.toString().toLowerCase();
+    return message.contains('403') || message.contains('access denied');
+  }
+
+  Future<void> seek(Duration position) async {
+    await _player.seek(position);
+  }
+
+  @override
+  Future<void> close() async {
+    await _playerStateSub?.cancel();
+    await _positionSub?.cancel();
+    await _durationSub?.cancel();
+    await _indexSub?.cancel();
+    await _player.dispose();
+    return super.close();
+  }
+}
