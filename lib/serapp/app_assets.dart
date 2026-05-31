@@ -9,5 +9,9 @@ class Assets {
   /// Assets for imagesLogoApp
   /// assets/images/logo-app.png
   static const String imagesLogoApp = "assets/images/logo-app.png";
+
+  /// Assets for imagesLogoAppCircle
+  /// assets/images/logo-app-circle.png
+  static const String imagesLogoAppCircle = "assets/images/logo-app-circle.png";
 }
 

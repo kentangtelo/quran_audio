@@ -1,0 +1,11 @@
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/images/logo-app-circle.png
+
+  android_12:
+    image: assets/images/logo-app-circle.png
+    color: "#FFFFFF"
+
+  android: true
+  ios: true
+  web: false
