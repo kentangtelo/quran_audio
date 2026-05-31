@@ -1,3 +1,6 @@
+
+
+
 # 📖 Al-Quran Music
 
 > **Al-Quran Audio Player** — Aplikasi Flutter buat dengerin murottal Al-Quran dari qari ternama seluruh dunia.
@@ -6,7 +9,7 @@
 
 ## 🎥 Demo
 
-<video src="video.mp4" controls width="100%"></video>
+https://github.com/user-attachments/assets/4eded901-b23e-4a7a-9b86-ecb1cd84678c
 
 > Klik play buat liat demo aplikasi.
 
