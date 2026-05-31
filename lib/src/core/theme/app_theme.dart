@@ -2,7 +2,14 @@ import 'package:flutter/material.dart';
 
 import 'package:quran_music/src/core/theme/app_colors.dart';
 
+/// Configures [ThemeData] for the application's light and dark modes.
+///
+/// Both themes use Material 3 with [AppColors.emerald] as the seed color,
+/// the Roboto font family, and a zero-elevation app bar to match the design
+/// system.
 class AppTheme {
+  /// Builds the light [ThemeData] using [AppColors.emerald] as the seed and
+  /// [AppColors.surface] as the scaffold background.
   static ThemeData light() {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.emerald,
@@ -25,6 +32,8 @@ class AppTheme {
     );
   }
 
+  /// Builds the dark [ThemeData] using [AppColors.emerald] as the seed and
+  /// [AppColors.surfaceDark] as the scaffold background.
   static ThemeData dark() {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.emerald,

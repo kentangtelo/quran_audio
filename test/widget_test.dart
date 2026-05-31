@@ -1,30 +1,55 @@
-// // This is a basic Flutter widget test.
-// //
-// // To perform an interaction with a widget in your test, use the WidgetTester
-// // utility in the flutter_test package. For example, you can send tap and scroll
-// // gestures. You can also use WidgetTester to find child widgets in the widget
-// // tree, read text, and verify that the values of widget properties are correct.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 
-// import 'package:flutter/material.dart';
-// import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_music/src/app/app_bottom_nav.dart';
+import 'package:quran_music/src/app/app_router.dart';
+import 'package:quran_music/src/app/app_routes.dart';
+import 'package:quran_music/src/core/theme/app_colors.dart';
+import 'package:quran_music/src/core/theme/app_theme.dart';
 
-// import 'package:quran_music/main.dart';
+Widget _wrap(Widget child) {
+  return MaterialApp(home: Scaffold(body: child));
+}
 
-// void main() {
-//   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-//     // Build our app and trigger a frame.
-//     await tester.pumpWidget(const MyApp());
+void main() {
+  group('App smoke tests', () {
+    testWidgets('BottomNav renders correctly', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          AppBottomNav(
+            currentIndex: 0,
+            onTap: (_) {},
+          ),
+        ),
+      );
 
-//     // Verify that our counter starts at 0.
-//     expect(find.text('0'), findsOneWidget);
-//     expect(find.text('1'), findsNothing);
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Search'), findsOneWidget);
+      expect(find.text('Surahs'), findsOneWidget);
+    });
 
-//     // Tap the '+' icon and trigger a frame.
-//     await tester.tap(find.byIcon(Icons.add));
-//     await tester.pump();
+    test('AppRoutes has expected constants', () {
+      expect(AppRoutes.home, '/');
+      expect(AppRoutes.search, '/search');
+      expect(AppRoutes.surahs, '/surahs');
+    });
 
-//     // Verify that our counter has incremented.
-//     expect(find.text('0'), findsNothing);
-//     expect(find.text('1'), findsOneWidget);
-//   });
-// }
+    test('AppRouter generates route for home', () {
+      const settings = RouteSettings(name: AppRoutes.home);
+      final route = AppRouter.onGenerateRoute(settings);
+      expect(route, isA<Route>());
+    });
+
+    test('AppTheme light uses Material 3', () {
+      final theme = AppTheme.light();
+      expect(theme.useMaterial3, isTrue);
+      expect(theme.scaffoldBackgroundColor, AppColors.surface);
+    });
+
+    test('AppTheme dark uses Material 3', () {
+      final theme = AppTheme.dark();
+      expect(theme.useMaterial3, isTrue);
+      expect(theme.scaffoldBackgroundColor, AppColors.surfaceDark);
+    });
+  });
+}

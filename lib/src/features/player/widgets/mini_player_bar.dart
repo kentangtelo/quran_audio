@@ -5,6 +5,11 @@ import 'package:quran_music/src/core/theme/app_colors.dart';
 import 'package:quran_music/src/features/player/bloc/player_cubit.dart';
 import 'package:quran_music/src/features/player/bloc/player_state.dart';
 
+/// A compact, persistent player bar widget that shows the current playback
+/// info, play/pause/skip controls, and a linear progress indicator.
+///
+/// Listens for [PlayerState] errors via [BlocListener] and shows a [SnackBar]
+/// when the [PlayerState.errorMessage] changes to a non-null value.
 class MiniPlayerBar extends StatelessWidget {
   const MiniPlayerBar({super.key});
 

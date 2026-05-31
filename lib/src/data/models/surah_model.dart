@@ -1,8 +1,21 @@
+/// Data model representing a surah (chapter) from the Quran API.
+///
+/// Stores the surah [number], [englishName], [englishNameTranslation],
+/// [numberOfAyahs], and the Arabic [name].
 class SurahModel {
+  /// Sequential numeric identifier of the surah (1–114).
   final int number;
+
+  /// English name of the surah (e.g. `Al-Fatiha`).
   final String englishName;
+
+  /// English translation of the surah name (e.g. `The Opener`).
   final String englishNameTranslation;
+
+  /// Total number of ayahs in this surah.
   final int numberOfAyahs;
+
+  /// Arabic name of the surah.
   final String name;
 
   const SurahModel({
@@ -13,6 +26,7 @@ class SurahModel {
     required this.name,
   });
 
+  /// Creates a [SurahModel] from a JSON map returned by the alquran.cloud API.
   factory SurahModel.fromJson(Map<String, dynamic> json) {
     return SurahModel(
       number: json['number'] as int,

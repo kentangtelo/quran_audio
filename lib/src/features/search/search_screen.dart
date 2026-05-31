@@ -14,6 +14,14 @@ import 'package:quran_music/src/features/search/bloc/reciters_state.dart';
 import 'package:quran_music/src/features/surahs/bloc/surahs_cubit.dart';
 import 'package:quran_music/src/features/surahs/bloc/surahs_state.dart';
 
+/// Search screen providing combined surah and reciter search.
+///
+/// Shows recent searches (persisted via [SharedPreferences]), a search field,
+/// suggested reciters when no query is active, and scored combined results
+/// matching both [SurahModel] and [ReciterEditionModel] entries.
+///
+/// Tapping a reciter result plays Al-Fatihah with that reciter. Tapping a
+/// surah result plays that surah using the currently selected reciter.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -21,6 +29,7 @@ class SearchScreen extends StatefulWidget {
   State<SearchScreen> createState() => _SearchScreenState();
 }
 
+/// Manages the search query, recent searches list, and persistence.
 class _SearchScreenState extends State<SearchScreen> {
   static const String _recentKey = 'recent_searches';
 
@@ -35,6 +44,7 @@ class _SearchScreenState extends State<SearchScreen> {
     _loadRecentSearches();
   }
 
+  /// Loads recent searches from [SharedPreferences].
   Future<void> _loadRecentSearches() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getStringList(_recentKey) ?? [];
@@ -49,6 +59,7 @@ class _SearchScreenState extends State<SearchScreen> {
     });
   }
 
+  /// Persists the current [recentSearches] list to [SharedPreferences].
   Future<void> _saveRecentSearches() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_recentKey, _recentSearches);
@@ -61,10 +72,15 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
+  /// Updates the live query string as the user types.
   void _updateQuery(String value) {
     setState(() => _query = value);
   }
 
+  /// Submits a query, adding it to the recent list and persisting.
+  ///
+  /// Trims whitespace, removes duplicates (case-insensitive), inserts at the
+  /// front, and caps the list at 6 entries.
   void _submitQuery(String value) {
     final trimmed = value.trim();
     if (trimmed.isEmpty) {
@@ -89,6 +105,7 @@ class _SearchScreenState extends State<SearchScreen> {
     _focusNode.unfocus();
   }
 
+  /// Selects a recent search term and populates the field.
   void _selectRecent(String value) {
     setState(() {
       _query = value;
@@ -100,6 +117,7 @@ class _SearchScreenState extends State<SearchScreen> {
     _saveRecentSearches();
   }
 
+  /// Clears all recent searches and persists the empty list.
   void _clearRecentSearches() {
     setState(() => _recentSearches.clear());
     _saveRecentSearches();
@@ -307,6 +325,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 }
 
+/// A bordered search [TextField] with a circular outline and a search icon.
 class _SearchField extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
@@ -346,6 +365,7 @@ class _SearchField extends StatelessWidget {
   }
 }
 
+/// A section header with a [title] and an optional [trailing] widget.
 class _SectionHeader extends StatelessWidget {
   final String title;
   final Widget? trailing;
@@ -372,6 +392,7 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
+/// A recent search chip with a history icon that re-triggers the search.
 class _SearchChip extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
@@ -392,6 +413,11 @@ class _SearchChip extends StatelessWidget {
   }
 }
 
+/// A card representing a reciter in the search results or suggestions list.
+///
+/// Shows initials, display name, and identifier. Tapping starts playback of
+/// Al-Fatihah with this reciter. When this reciter is currently playing, a
+/// gold indicator replaces the play icon.
 class _ReciterCard extends StatelessWidget {
   final ReciterEditionModel reciter;
 
@@ -481,6 +507,7 @@ class _ReciterCard extends StatelessWidget {
     );
   }
 
+  /// Extracts the first and last initials from [value].
   String _initials(String value) {
     final parts = value.trim().split(RegExp(r'\s+'));
     if (parts.isEmpty) {
@@ -491,6 +518,8 @@ class _ReciterCard extends StatelessWidget {
     return (first + last).toUpperCase();
   }
 
+  /// Returns the best available display name for [reciter], preferring
+  /// [ReciterEditionModel.englishName] over [ReciterEditionModel.name].
   String _displayName(ReciterEditionModel reciter) {
     if (reciter.englishName.trim().isNotEmpty) {
       return reciter.englishName.trim();
@@ -500,6 +529,10 @@ class _ReciterCard extends StatelessWidget {
   }
 }
 
+/// A card representing a surah in the search results.
+///
+/// Shows the surah number, English name, translation, ayah count, and Arabic
+/// name. Tapping starts playback with the currently selected reciter.
 class _SurahResultCard extends StatelessWidget {
   final SurahModel surah;
 
@@ -582,6 +615,8 @@ class _SurahResultCard extends StatelessWidget {
   }
 }
 
+/// Holds a relevance [score] and the corresponding [widget] for a search
+/// result. Used internally for combined sorting.
 class _ScoredResult {
   final int score;
   final Widget widget;
@@ -589,6 +624,11 @@ class _ScoredResult {
   const _ScoredResult({required this.score, required this.widget});
 }
 
+/// Computes a relevance score for a surah against [query].
+///
+/// Returns 0 for empty queries. Exact number match = 100, name starts-with = 80,
+/// name contains = 60, translation starts-with = 50, translation contains = 30,
+/// Arabic match = 20.
 int _scoreSurah(SurahModel surah, String query, int? queryNumber) {
   if (query.isEmpty) {
     return 0;
@@ -617,6 +657,10 @@ int _scoreSurah(SurahModel surah, String query, int? queryNumber) {
   return 0;
 }
 
+/// Computes a relevance score for a reciter against [query].
+///
+/// Returns 0 for empty queries. Name starts-with = 70, name contains = 50,
+/// identifier starts-with = 40, identifier contains = 25.
 int _scoreReciter(ReciterEditionModel reciter, String query) {
   if (query.isEmpty) {
     return 0;

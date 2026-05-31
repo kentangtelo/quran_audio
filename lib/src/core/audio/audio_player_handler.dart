@@ -3,10 +3,23 @@ import 'package:flutter/foundation.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
 
+/// Bridges [just_audio] with [audio_service] so playback can persist in the
+/// background and be controlled via system notifications and lock-screen
+/// controls.
+///
+/// Extends [BaseAudioHandler] and mixes in [QueueHandler] and [SeekHandler]
+/// to provide a full media session implementation. Internally drives an
+/// [AudioPlayer] and translates its [PlaybackEvent] stream into
+/// [PlaybackState] broadcasts for platform media controls.
 class AudioPlayerHandler extends BaseAudioHandler
     with QueueHandler, SeekHandler {
+  /// The underlying [AudioPlayer] instance managed by this handler.
   final AudioPlayer _player;
 
+  /// Creates a handler tied to [player].
+  ///
+  /// Listens to [AudioPlayer.playbackEventStream] and
+  /// [AudioPlayer.currentIndexStream] to synchronize the audio service state.
   AudioPlayerHandler(this._player) {
     debugPrint('[AudioHandler] created');
     _player.playbackEventStream.listen((event) {
@@ -41,15 +54,18 @@ class AudioPlayerHandler extends BaseAudioHandler
   @override
   Future<void> stop() => _player.stop();
 
+  /// Seeks to the given [position] in the current media item.
   @override
   Future<void> seek(Duration position) => _player.seek(position);
 
+  /// Jumps to the queue item at [index], seeking to the beginning.
   @override
   Future<void> skipToQueueItem(int index) async {
     if (index < 0 || index >= queue.value.length) return;
     _player.seek(Duration.zero, index: index);
   }
 
+  /// Skips to the next queue item if one is available.
   @override
   Future<void> skipToNext() async {
     if (queue.value.isEmpty) return;
@@ -59,12 +75,14 @@ class AudioPlayerHandler extends BaseAudioHandler
     }
   }
 
+  /// Skips to the previous queue item if one is available.
   @override
   Future<void> skipToPrevious() async {
     if (queue.value.isEmpty) return;
     await _player.seekToPrevious();
   }
 
+  /// Maps the [AudioServiceRepeatMode] to [LoopMode] on the underlying player.
   @override
   Future<void> setRepeatMode(AudioServiceRepeatMode repeatMode) async {
     switch (repeatMode) {
@@ -78,11 +96,14 @@ class AudioPlayerHandler extends BaseAudioHandler
     }
   }
 
+  /// Toggles shuffle mode based on [shuffleMode].
   @override
   Future<void> setShuffleMode(AudioServiceShuffleMode shuffleMode) async {
     _player.setShuffleModeEnabled(shuffleMode == AudioServiceShuffleMode.all);
   }
 
+  /// Transforms a raw [PlaybackEvent] from just_audio into an
+  /// audio_service [PlaybackState] that platform controls can consume.
   PlaybackState _transformEvent(PlaybackEvent event) {
     final hasPrev = _player.hasPrevious;
     final hasNext = _player.hasNext;
@@ -119,6 +140,7 @@ class AudioPlayerHandler extends BaseAudioHandler
     );
   }
 
+  /// Handles custom actions from the platform. Supported action: `dispose`.
   @override
   Future<void> customAction(String name, [Map<String, dynamic>? extras]) async {
     if (name == 'dispose') {
