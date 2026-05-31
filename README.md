@@ -1,39 +1,48 @@
 # 📖 Al-Quran Music
 
-> **Al-Quran Audio Player** — A beautiful Flutter application for listening to Quran recitations from renowned reciters worldwide.
+> **Al-Quran Audio Player** — Aplikasi Flutter buat dengerin murottal Al-Quran dari qari ternama seluruh dunia.
 
 ---
 
-## 📱 Screenshots
+## 🎥 Demo
 
-> _Screenshots coming soon._
+<video src="video.mp4" controls width="100%"></video>
 
-|                         Home                         |                    Search                     |                 Surahs                 |
-| :--------------------------------------------------: | :-------------------------------------------: | :------------------------------------: |
-| Player with waveform animation and playback controls | Search surahs and reciters with smart scoring | Browse all 114 surahs with detail view |
+> Klik play buat liat demo aplikasi.
 
 ---
 
-## ✨ Features
+## 📱 Screenshot
 
-- **🎧 Full-Featured Audio Player** — Stream ayah-by-ayah recitation with play/pause, skip, seek, and progress tracking
-- **🌊 Animated Waveform** — Beautiful emerald-to-gold sine-wave animation that pulses during playback
-- **🔍 Smart Search** — Search surahs and reciters with a multi-field scoring algorithm (exact match, prefix match, substring, Arabic script)
-- **📖 Surah Detail View** — Browse all 114 surahs and play individual ayahs with one tap
-- **🎙️ 20 Reciters** — Curated list of renowned Qaris including Mishary Alafasy, Abdul Basit, Sudais, and more
-- **🌙 Dark Mode** — Full light and dark theme support following system preference
-- **🎨 Emerald & Gold Theme** — Elegant Quran-inspired color palette
-- **🔊 Background Audio** — Playback continues in the background with lock screen and notification controls via `audio_service`
-- **⚡ Bloc State Management** — Predictable state management with `flutter_bloc` (Cubit)
+<p align="center">
+  <img src="visual1.png" alt="Home Screen" width="200"/>
+  <img src="visual2.png" alt="Search Screen" width="200"/>
+  <img src="visual3.png" alt="Surahs Screen" width="200"/>
+  <img src="visual4.png" alt="Surah Detail" width="200"/>
+</p>
+
+---
+
+## ✨ Fitur
+
+- **🎧 Audio Player Lengkap** — Streaming murottal per-ayat dengan play/pause, skip, seek, dan progress tracking
+- **🌊 Animasi Waveform** — Animasi gelombang sinus warna emerald-to-gold yang berdenyut pas lagi main
+- **🔍 Pencarian Cerdas** — Cari surah & qari dengan algoritma skoring (exact match, prefix, substring, tulisan Arab)
+- **📖 Detail Surah** — Lihat semua 114 surah dan mainin ayat tertentu dengan sekali tap
+- **🎙️ 20 Qari** — Daftar qari ternama: Mishary Alafasy, Abdul Basit, Sudais, dan lainnya
+- **🌙 Dark Mode** — Tema terang & gelap ngikutin pengaturan sistem
+- **🎨 Tema Emerald & Gold** — Palet warna elegan khas Quran
+- **🔊 Background Audio** — Playback tetep jalan di background dengan kontrol notifikasi & lock screen
+- **⚡ Bloc State Management** — State management yang predictable pake `flutter_bloc` (Cubit)
 
 ---
 
 ## 🛠 Tech Stack
 
-| Category             | Technology                                                                                                   |
+| Kategori             | Teknologi                                                                                                    |
 | -------------------- | ------------------------------------------------------------------------------------------------------------ |
 | **Framework**        | [Flutter](https://flutter.dev) 3.9+                                                                          |
-| **Language**         | [Dart](https://dart.dev) 3.9+                                                                                |
+| **Bahasa**           | [Dart](https://dart.dev) 3.9+                                                                                |
 | **State Management** | [flutter_bloc](https://pub.dev/packages/flutter_bloc) 9.1+ (Cubit)                                           |
 | **Audio Player**     | [just_audio](https://pub.dev/packages/just_audio) 0.9+                                                       |
 | **Background Audio** | [audio_service](https://pub.dev/packages/audio_service) 0.18+                                                |
@@ -45,9 +54,9 @@
 
 ---
 
-## 🏗 Architecture
+## 🏗 Arsitektur
 
-The project follows a **feature-first, clean-layered architecture**:
+Proyek ini pake arsitektur **feature-first, clean-layered**:
 
 ```
 ┌─────────────────────────────────────────┐
@@ -57,7 +66,7 @@ The project follows a **feature-first, clean-layered architecture**:
 │            Features Layer                │
 │  home/     search/     surahs/           │
 │  player/   shared/                       │
-│  (each with bloc/ + screens/widgets)     │
+│  (masing-masing ada bloc/ + screen)      │
 ├─────────────────────────────────────────┤
 │              Core Layer                  │
 │  audio handler, DI, theme                │
@@ -67,74 +76,74 @@ The project follows a **feature-first, clean-layered architecture**:
 └─────────────────────────────────────────┘
 ```
 
-### Layer Responsibilities
+### Tanggung Jawab Tiap Layer
 
-| Layer        | Purpose                                                                                                                                      |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| **App**      | Application bootstrap (`AppBootstrap`), routing (`AppRouter`), shell with bottom navigation (`AppShell`, `AppBottomNav`)                     |
-| **Features** | Feature-specific UI and business logic. Each feature is self-contained with its own `bloc/` (Cubit + State) and screens/widgets              |
-| **Core**     | Cross-cutting concerns: `AudioPlayerHandler` (audio_service integration), `AppDependencies` (DI container), `AppTheme`/`AppColors` (theming) |
-| **Data**     | API client (`QuranApiClient`) and data models (`SurahModel`, `AyahModel`, `ReciterEditionModel`)                                             |
+| Layer        | Fungsi                                                                                                                                 |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **App**      | Bootstrap aplikasi (`AppBootstrap`), routing (`AppRouter`), shell + bottom nav (`AppShell`, `AppBottomNav`)                            |
+| **Features** | UI & business logic per fitur. Tiap fitur punya `bloc/` (Cubit + State) dan screen/widget sendiri                                      |
+| **Core**     | Komponen lintas fitur: `AudioPlayerHandler` (integrasi audio_service), `AppDependencies` (DI container), `AppTheme`/`AppColors` (tema) |
+| **Data**     | API client (`QuranApiClient`) dan data models (`SurahModel`, `AyahModel`, `ReciterEditionModel`)                                       |
 
 ### State Management
 
-All state is managed via **Cubits** (lightweight Bloc):
+Semua state dikelola pake **Cubit** (versi ringan dari Bloc):
 
-- `PlayerCubit` — Manages audio playback state, queue, and controls
-- `SurahsCubit` — Loads and exposes the list of 114 surahs
-- `RecitersCubit` — Loads and exposes the list of 20 curated reciters
+- `PlayerCubit` — Ngatur state playback audio, queue, dan kontrol
+- `SurahsCubit` — Load dan sediain daftar 114 surah
+- `RecitersCubit` — Load dan sediain daftar 20 qari pilihan
 
 ---
 
-## 📁 Project Structure
+## 📁 Struktur Proyek
 
 ```
 quran_music/
 ├── assets/
-│   ├── audio/                          # Bundled audio files
-│   └── images/                         # App icons and images
+│   ├── audio/                          # File audio
+│   └── images/                         # Icon & gambar
 ├── lib/
 │   ├── main.dart                       # Entry point
 │   ├── serapp/
-│   │   └── app_assets.dart             # Generated asset constants
+│   │   └── app_assets.dart             # Konstanta asset (auto-generated)
 │   └── src/
 │       ├── app/
-│       │   ├── app.dart                # MaterialApp with theme
-│       │   ├── app_assets.dart         # Asset path references
-│       │   ├── app_bootstrap.dart      # Init & audio_service setup
-│       │   ├── app_bottom_nav.dart     # 3-tab bottom navigation
+│       │   ├── app.dart                # MaterialApp + tema
+│       │   ├── app_assets.dart         # Path asset
+│       │   ├── app_bootstrap.dart      # Init + setup audio_service
+│       │   ├── app_bottom_nav.dart     # Bottom nav 3 tab
 │       │   ├── app_router.dart         # Route generation
-│       │   ├── app_routes.dart         # Route name constants
-│       │   └── app_shell.dart          # Shell with IndexedStack + BlocProviders
+│       │   ├── app_routes.dart         # Konstanta nama route
+│       │   └── app_shell.dart          # Shell dgn IndexedStack + BlocProviders
 │       ├── core/
 │       │   ├── audio/
-│       │   │   └── audio_player_handler.dart  # BaseAudioHandler impl
+│       │   │   └── audio_player_handler.dart  # Implementasi BaseAudioHandler
 │       │   ├── di/
-│       │   │   └── app_dependencies.dart      # Simple DI container
+│       │   │   └── app_dependencies.dart      # DI container sederhana
 │       │   └── theme/
-│       │       ├── app_colors.dart     # Emerald/Gold palette
-│       │       └── app_theme.dart      # Light & dark ThemeData
+│       │       ├── app_colors.dart     # Palet Emerald/Gold
+│       │       └── app_theme.dart      # ThemeData light & dark
 │       ├── data/
 │       │   ├── datasources/
-│       │   │   └── quran_api_client.dart  # alquran.cloud API + CDN URLs
+│       │   │   └── quran_api_client.dart  # API alquran.cloud + CDN URLs
 │       │   └── models/
 │       │       ├── ayah_model.dart
 │       │       ├── reciter_edition_model.dart
 │       │       └── surah_model.dart
 │       └── features/
 │           ├── home/
-│           │   └── home_screen.dart    # Player UI with waveform
+│           │   └── home_screen.dart    # UI Player dgn waveform
 │           ├── player/
 │           │   ├── bloc/
 │           │   │   ├── player_cubit.dart
 │           │   │   └── player_state.dart
 │           │   └── widgets/
-│           │       └── mini_player_bar.dart  # Persistent mini-player
+│           │       └── mini_player_bar.dart  # Mini player di bawah
 │           ├── search/
 │           │   ├── bloc/
 │           │   │   ├── reciters_cubit.dart
 │           │   │   └── reciters_state.dart
-│           │   └── search_screen.dart  # Search with recent history
+│           │   └── search_screen.dart  # Pencarian + riwayat
 │           ├── shared/
 │           │   └── widgets/
 │           │       └── appbar_widget.dart
@@ -142,12 +151,12 @@ quran_music/
 │               ├── bloc/
 │               │   ├── surahs_cubit.dart
 │               │   └── surahs_state.dart
-│               ├── surah_detail_screen.dart  # Ayah-by-ayah view
-│               └── surahs_screen.dart        # Surahs list with search
+│               ├── surah_detail_screen.dart  # Tampilan per-ayat
+│               └── surahs_screen.dart        # Daftar surah + search
 ├── test/
-│   ├── core/                           # Audio handler tests
-│   ├── data/                           # Model & API client tests
-│   └── features/                       # Feature cubit & screen tests
+│   ├── core/                           # Test audio handler
+│   ├── data/                           # Test model & API client
+│   └── features/                       # Test cubit & screen
 ├── pubspec.yaml
 ├── analysis_options.yaml
 ├── flutter_launcher_icons.yaml
@@ -156,33 +165,33 @@ quran_music/
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Mulai
 
-### Prerequisites
+### Prasyarat
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) 3.9.2 or later
-- [Dart SDK](https://dart.dev/get-dart) 3.9.2 or later
-- Android Studio / Xcode (for mobile builds)
-- A device or emulator running Android 5.0+ or iOS 12+
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) 3.9.2 ke atas
+- [Dart SDK](https://dart.dev/get-dart) 3.9.2 ke atas
+- Android Studio / Xcode (buat build mobile)
+- Device atau emulator Android 5.0+ atau iOS 12+
 
-### Installation
+### Instalasi
 
 ```bash
-# Clone the repository
+# Clone repo
 git clone https://github.com/yourusername/quran_music.git
 cd quran_music
 
 # Install dependencies
 flutter pub get
 
-# Generate asset constants (optional)
+# Generate konstanta asset (opsional)
 flutter pub run build_runner build
 
-# Run on a connected device
+# Jalanin di device
 flutter run
 ```
 
-### Running on Specific Platforms
+### Jalanin di Platform Tertentu
 
 ```bash
 # Android
@@ -200,7 +209,7 @@ flutter run -d macos
 
 ---
 
-## 📦 Building for Production
+## 📦 Build Production
 
 ### Android (APK / App Bundle)
 
@@ -208,11 +217,11 @@ flutter run -d macos
 # Build APK
 flutter build apk --release
 
-# Build App Bundle (for Play Store)
+# Build App Bundle (buat Play Store)
 flutter build appbundle --release
 ```
 
-The APK will be generated at `build/app/outputs/flutter-apk/app-release.apk`.
+APK ada di `build/app/outputs/flutter-apk/app-release.apk`.
 
 ### iOS
 
@@ -221,7 +230,7 @@ The APK will be generated at `build/app/outputs/flutter-apk/app-release.apk`.
 flutter build ios --release
 ```
 
-Then open `ios/Runner.xcworkspace` in Xcode to archive and distribute.
+Buka `ios/Runner.xcworkspace` di Xcode buat archive & distribute.
 
 ### Web
 
@@ -229,7 +238,7 @@ Then open `ios/Runner.xcworkspace` in Xcode to archive and distribute.
 flutter build web --release
 ```
 
-The output is in `build/web/`.
+Output di `build/web/`.
 
 ### Desktop
 
@@ -246,26 +255,30 @@ flutter build linux --release
 
 ---
 
-## 🧪 Running Tests
+## 🧪 Test
 
-The project includes unit tests for models, API client, Cubits, and widget tests for screens.
+Proyek ini punya unit test buat models, API client, Cubits, dan widget test buat screen.
 
 ```bash
-# Run all tests
+# Jalanin semua test
 flutter test
 
-# Run a specific test file
+# Jalanin test file tertentu
 flutter test test/features/surahs/bloc/surahs_cubit_test.dart
 
-# Run tests with coverage
+# Jalanin test + coverage
 flutter test --coverage
 genhtml coverage/lcov.info -o coverage/html
 ```
 
-### Test Structure
+### Struktur Test
 
 ```
 test/
+├── core/
+│   └── theme/
+│       ├── app_colors_test.dart
+│       └── app_theme_test.dart
 ├── data/
 │   ├── datasources/
 │   │   └── quran_api_client_test.dart
@@ -273,8 +286,6 @@ test/
 │       ├── ayah_model_test.dart
 │       ├── reciter_edition_model_test.dart
 │       └── surah_model_test.dart
-├── core/
-│   └── (audio handler tests)
 ├── features/
 │   ├── home/
 │   │   └── home_screen_test.dart
@@ -292,6 +303,8 @@ test/
 │       │   ├── surahs_cubit_test.dart
 │       │   └── surahs_state_test.dart
 │       └── surahs_screen_test.dart
+├── helpers/
+│   └── test_helpers.dart
 └── widget_test.dart
 ```
 
@@ -299,30 +312,30 @@ test/
 
 ## 🔗 API Reference
 
-The app uses the free [alquran.cloud](https://alquran.cloud/api) REST API for metadata and the [cdn.islamic.network](https://cdn.islamic.network) CDN for audio streaming.
+Aplikasi ini pake REST API gratis dari [alquran.cloud](https://alquran.cloud/api) buat metadata dan CDN [cdn.islamic.network](https://cdn.islamic.network) buat streaming audio.
 
-### Endpoints Used
+### Endpoint yang Dipake
 
-| Endpoint                                   | Method                    | Description                  |
-| ------------------------------------------ | ------------------------- | ---------------------------- |
-| `GET /v1/surah`                            | `fetchSurahs()`           | Get all 114 surahs           |
-| `GET /v1/surah/{number}`                   | `fetchSurahAyahs(number)` | Get all ayahs in a surah     |
-| `GET /v1/edition?format=audio&language=ar` | `fetchReciters()`         | Get available audio editions |
+| Endpoint                                   | Method                    | Keterangan                           |
+| ------------------------------------------ | ------------------------- | ------------------------------------ |
+| `GET /v1/surah`                            | `fetchSurahs()`           | Ambil semua 114 surah                |
+| `GET /v1/surah/{number}`                   | `fetchSurahAyahs(number)` | Ambil semua ayat dalam satu surah    |
+| `GET /v1/edition?format=audio&language=ar` | `fetchReciters()`         | Ambil daftar edisi audio yg tersedia |
 
-### Audio CDN URLs
+### URL CDN Audio
 
-| Type        | URL Pattern                                                                               |
-| ----------- | ----------------------------------------------------------------------------------------- |
-| Full Surah  | `https://cdn.islamic.network/quran/audio-surah/{bitrate}/{reciterCode}/{surahNumber}.mp3` |
-| Single Ayah | `https://cdn.islamic.network/quran/audio/{bitrate}/{reciterCode}/{ayahNumber}.mp3`        |
+| Tipe             | Pola URL                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| Satu Surah Penuh | `https://cdn.islamic.network/quran/audio-surah/{bitrate}/{reciterCode}/{surahNumber}.mp3` |
+| Per Ayat         | `https://cdn.islamic.network/quran/audio/{bitrate}/{reciterCode}/{ayahNumber}.mp3`        |
 
-Default bitrate is **128 kbps**.
+Default bitrate **128 kbps**.
 
 ---
 
-## 🎙️ Supported Reciters
+## 🎙️ Daftar Qari
 
-|  #  | Identifier              | Reciter                    |
+|  #  | Identifier              | Qari                       |
 | :-: | ----------------------- | -------------------------- |
 |  1  | `ar.abdulbasitmurattal` | Abdul Basit (Murattal)     |
 |  2  | `ar.abdullahbasfar`     | Abdullah Basfar            |
@@ -345,6 +358,4 @@ Default bitrate is **128 kbps**.
 | 19  | `ar.saoodshuraym`       | Saood Ash-Shuraym          |
 | 20  | `ar.shaatree`           | Abu Bakr Ash-Shatree       |
 
-All reciters are `versebyverse` type (individual ayah audio files), fetched from the `ar.*` editions of the API.
-
----
+Semua qari bertipe `versebyverse` (file audio per-ayat), diambil dari edisi `ar.*` API.
