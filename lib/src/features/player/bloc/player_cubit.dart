@@ -8,16 +8,7 @@ import 'package:quran_music/src/core/audio/audio_player_handler.dart';
 import 'package:quran_music/src/data/datasources/quran_api_client.dart';
 import 'package:quran_music/src/features/player/bloc/player_state.dart';
 
-/// [Cubit] that manages all audio playback state and exposes high-level
-/// playback actions (load, play, pause, next, previous, seek).
-///
-/// Listens to streams from [just_audio.AudioPlayer] to automatically emit
-/// [PlayerState] updates for position, duration, loading, and current ayah
-/// index. Synchronizes the [AudioPlayerHandler] queue so that system
-/// notifications and lock-screen controls stay in sync.
 class PlayerCubit extends Cubit<PlayerState> {
-  /// Creates the cubit, wiring up playback event, position, duration, and
-  /// index streams from [player].
   PlayerCubit(this._handler, this._player, this._client)
       : super(PlayerState.initial()) {
     _playerStateSub = _player.playerStateStream.listen((playerState) {
@@ -55,34 +46,26 @@ class PlayerCubit extends Cubit<PlayerState> {
   StreamSubscription<Duration?>? _durationSub;
   StreamSubscription<int?>? _indexSub;
 
-  /// Maximum surah number (An-Nas).
   static const int _maxSurahNumber = 114;
 
-  /// Cached surah names used for fallback display when navigating between
-  /// surahs. Set via [setSurahNames].
   Map<int, String> _surahNames = const {};
 
-  /// Global ayah numbers (1–6236) for the currently loaded surah.
   List<int> _ayahNumbers = const [];
 
-  /// Ayah numbers within the surah (1-indexed) for the currently loaded surah.
   List<int> _ayahNumbersInSurah = const [];
 
-  /// Stores the surah name lookup so the player can display names when
-  /// navigating between surahs.
   void setSurahNames(Map<int, String> names) {
     _surahNames = names;
   }
 
-  /// Loads a surah's audio into the player queue and emits a loading state.
+  /// Load audio satu surah penuh (per-ayat) ke queue player.
   ///
-  /// Fetches the ayah list from the API, builds per-ayah [AudioSource] URIs,
-  /// populates the [AudioPlayerHandler] queue, and sets the concatenating audio
-  /// source. Returns `true` on success, `false` on failure.
+  /// Ambil daftar ayat dari API, bikin URL audio per ayat sesuai [reciterCode],
+  /// isi queue [AudioPlayerHandler] buat notifikasi, dan set source audio player.
+  /// Return `true` kalau sukses, `false` kalau gagal.
   ///
-  /// [surahNumber] is the surah to load. [surahName] and [reciterName] are
-  /// used for display. [reciterCode] selects the audio edition. [bitrate]
-  /// defaults to 128 kbps.
+  /// [surahNumber] nomor surah yg mau di-load. [surahName] & [reciterName]
+  /// buat tampilan UI. [reciterCode] kode qari. [bitrate] default 128 kbps.
   Future<bool> loadSurah({
     required int surahNumber,
     required String surahName,
@@ -157,23 +140,20 @@ class PlayerCubit extends Cubit<PlayerState> {
     }
   }
 
-  /// Clears the [PlayerState.errorMessage] if one is currently set.
+  /// Hapus [PlayerState.errorMessage] dari state kalo lagi ada error.
   void clearError() {
     if (state.errorMessage == null) return;
     emit(state.copyWith(errorMessage: null));
   }
 
-  /// Updates the active reciter without loading audio.
-  ///
-  /// [reciterCode] and [reciterName] are emitted into the state so UI can
-  /// reflect the selection.
+  /// Pilih qari tanpa load audio. Cuma update state biar UI ikut berubah.
   void setReciter({required String reciterCode, required String reciterName}) {
     emit(state.copyWith(reciterCode: reciterCode, reciterName: reciterName));
   }
 
-  /// Loads and immediately starts playback of a surah from the first ayah.
+  /// Load surah terus langsung mainin dari ayat pertama.
   ///
-  /// Calls [loadSurah] and, on success, calls [ja.AudioPlayer.play].
+  /// Panggil [loadSurah], kalo sukses langsung panggil [ja.AudioPlayer.play].
   Future<void> playSurah({
     required int surahNumber,
     required String surahName,
@@ -190,10 +170,6 @@ class PlayerCubit extends Cubit<PlayerState> {
     await _player.play();
   }
 
-  /// Loads (if needed) and starts playback from a specific [ayahNumberInSurah].
-  ///
-  /// If the same surah is already loaded, seeks directly to the ayah index;
-  /// otherwise calls [loadSurah] first.
   Future<void> playSurahFromAyah({
     required int surahNumber,
     required String surahName,
@@ -217,10 +193,8 @@ class PlayerCubit extends Cubit<PlayerState> {
     await _player.play();
   }
 
-  /// Toggles between play and pause.
-  ///
-  /// If no surah is loaded yet, uses [defaultSurahNumber] and related defaults
-  /// to load and start playback. If already playing, pauses.
+  /// Toggle play/pause. Kalo belom ada surah yg di-load, otomatis load dulu
+  /// pake [defaultSurahNumber]. Kalo lagi main ya pause, kalo pause ya main.
   Future<void> playOrPause({
     required int defaultSurahNumber,
     required String defaultSurahName,
@@ -247,11 +221,8 @@ class PlayerCubit extends Cubit<PlayerState> {
     await _player.play();
   }
 
-  /// Plays the next ayah in the current surah, or advances to the next
-  /// surah if at the end of the current one.
-  ///
-  /// When the queue has a next item, seeks to it. Otherwise, loads the next
-  /// surah (wrapping from 114 to 1) using the current reciter.
+  /// Mainin ayat berikutnya. Kalo udah di ujung surah, lanjut ke surah
+  /// berikutnya (putar balik ke surah 1 kalo udah sampe 114).
   Future<void> playNext({
     required int defaultSurahNumber,
     required String defaultReciterCode,
@@ -276,11 +247,8 @@ class PlayerCubit extends Cubit<PlayerState> {
     );
   }
 
-  /// Plays the previous ayah in the current surah, or jumps to the previous
-  /// surah if already at the beginning.
-  ///
-  /// When the queue has a previous item, seeks to it. Otherwise, loads the
-  /// previous surah (wrapping from 1 to 114) using the current reciter.
+  /// Mainin ayat sebelumnya. Kalo udah di awal surah, mundur ke surah
+  /// sebelumnya (putar ke surah 114 kalo dari surah 1).
   Future<void> playPrevious({
     required int defaultSurahNumber,
     required String defaultReciterCode,
@@ -305,23 +273,21 @@ class PlayerCubit extends Cubit<PlayerState> {
     );
   }
 
-  /// Returns a cached surah name for [number], or a fallback string.
   String _fallbackSurahName(int number) {
     return _surahNames[number] ?? 'Surah $number';
   }
 
-  /// Checks whether [error] indicates an HTTP 403 or access-denied response.
   bool _isAccessDenied(Object error) {
     final message = error.toString().toLowerCase();
     return message.contains('403') || message.contains('access denied');
   }
 
-  /// Seeks to an absolute [position] within the current media item.
+  /// Geser posisi playback ke [position] dalam durasi audio yg lagi main.
   Future<void> seek(Duration position) async {
     await _player.seek(position);
   }
 
-  /// Cancels all stream subscriptions and disposes the audio player.
+  /// Matiin semua stream subscription & dispose audio player biar bersih.
   @override
   Future<void> close() async {
     await _playerStateSub?.cancel();

@@ -12,21 +12,11 @@ import 'package:quran_music/src/features/player/widgets/mini_player_bar.dart';
 import 'package:quran_music/src/features/search/bloc/reciters_cubit.dart';
 import 'package:quran_music/src/features/search/bloc/reciters_state.dart';
 
-/// Detail screen showing all ayahs of a selected surah with interactive
-/// playback controls.
-///
-/// Fetches ayah data via [QuranApiClient.fetchSurahAyahs] and renders each
-/// ayah as an [_AyahCard]. Tapping an ayah opens a bottom sheet to select a
-/// reciter, then starts playback from that ayah. A [MiniPlayerBar] is shown
-/// at the bottom.
 class SurahDetailScreen extends StatelessWidget {
-  /// The surah whose ayahs will be displayed.
   final SurahModel surah;
 
-  /// The existing [PlayerCubit] instance to use for playback.
   final PlayerCubit playerCubit;
 
-  /// The existing [RecitersCubit] instance for reciter selection.
   final RecitersCubit recitersCubit;
 
   const SurahDetailScreen({
@@ -98,16 +88,9 @@ class SurahDetailScreen extends StatelessWidget {
   }
 }
 
-/// A card displaying a single ayah with an index badge, a play indicator,
-/// and the Arabic text.
-///
-/// Listens to [PlayerState] to highlight the currently playing ayah. Tapping
-/// opens a reciter picker bottom sheet and starts playback from this ayah.
 class _AyahCard extends StatelessWidget {
-  /// The ayah data to display.
   final AyahModel ayah;
 
-  /// The parent surah (used for playback context).
   final SurahModel surah;
 
   const _AyahCard({required this.ayah, required this.surah});
@@ -206,10 +189,7 @@ class _AyahCard extends StatelessWidget {
     );
   }
 
-  /// Shows a modal bottom sheet listing available reciters.
-  ///
-  /// [defaultCode] and [defaultName] highlight the currently selected reciter.
-  /// Returns the chosen [ReciterEditionModel] or `null` if dismissed.
+  /// Buka bottom sheet buat pilih qari, return [ReciterEditionModel] atau null kalo user cancel.
   Future<ReciterEditionModel?> _pickReciter(
     BuildContext context, {
     required String defaultCode,
@@ -317,8 +297,7 @@ class _AyahCard extends StatelessWidget {
     );
   }
 
-  /// Returns the best available display name for [reciter], preferring
-  /// [ReciterEditionModel.englishName] over [ReciterEditionModel.name].
+  /// Ambil englishName kalo ada, kalo kosong pake name arabic.
   String _displayName(ReciterEditionModel reciter) {
     if (reciter.englishName.trim().isNotEmpty) {
       return reciter.englishName.trim();
@@ -328,9 +307,7 @@ class _AyahCard extends StatelessWidget {
   }
 }
 
-/// A small circular badge showing the ayah [index] within the surah.
 class _IndexBadge extends StatelessWidget {
-  /// The 1-indexed position of the ayah within its surah.
   final int index;
 
   const _IndexBadge({required this.index});
@@ -358,12 +335,7 @@ class _IndexBadge extends StatelessWidget {
   }
 }
 
-/// A circular icon indicating whether this ayah is currently playing.
-///
-/// Shows an equalizer icon when [isActive] is `true`, and a play icon
-/// otherwise.
 class _PlayBadge extends StatelessWidget {
-  /// Whether the parent ayah is the currently playing ayah.
   final bool isActive;
 
   const _PlayBadge({required this.isActive});

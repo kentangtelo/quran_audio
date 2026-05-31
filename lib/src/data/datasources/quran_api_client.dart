@@ -6,12 +6,7 @@ import 'package:quran_music/src/data/models/ayah_model.dart';
 import 'package:quran_music/src/data/models/reciter_edition_model.dart';
 import 'package:quran_music/src/data/models/surah_model.dart';
 
-/// HTTP client for the [alquran.cloud](https://alquran.cloud) REST API.
-///
-/// Queries surah lists, ayah collections, and reciter editions. Also provides
-/// static helpers for building CDN audio URLs served from `cdn.islamic.network`.
 class QuranApiClient {
-  /// Creates a client. Optionally accepts a custom [http.Client] for testing.
   QuranApiClient({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
@@ -22,8 +17,6 @@ class QuranApiClient {
   static const String _cdnAyahBaseUrl =
       'https://cdn.islamic.network/quran/audio';
 
-  /// Builds a full-surah MP3 URL for the given [surahNumber], [reciterCode],
-  /// and optional [bitrate] (default 128).
   static String buildSurahAudioUrl({
     required int surahNumber,
     required String reciterCode,
@@ -36,8 +29,6 @@ class QuranApiClient {
     return '$_cdnSurahBaseUrl/$bitrate/$reciterCode/$surahNumber.mp3';
   }
 
-  /// Builds a per-ayah MP3 URL for the given [ayahNumber], [reciterCode],
-  /// and optional [bitrate] (default 128).
   static String buildAyahAudioUrl({
     required int ayahNumber,
     required String reciterCode,
@@ -50,9 +41,7 @@ class QuranApiClient {
     return '$_cdnAyahBaseUrl/$bitrate/$reciterCode/$ayahNumber.mp3';
   }
 
-  /// Fetches the complete list of [SurahModel] from the API.
-  ///
-  /// Throws on non-200 responses.
+  /// Ambil daftar 114 surah dari alquran.cloud API.
   Future<List<SurahModel>> fetchSurahs() async {
     final uri = Uri.parse('$_baseUrl/surah');
     final response = await _client.get(uri);
@@ -69,11 +58,7 @@ class QuranApiClient {
         .toList();
   }
 
-  /// Fetches available reciter editions, filtered by optional
-  /// [allowedCodes], [requiredType], and [requiredFormat].
-  ///
-  /// Typically called with `format=audio&language=ar` to retrieve Arabic
-  /// audio editions only.
+  /// Ambil daftar qari/edisi audio, bisa difilter pake kode atau tipe tertentu.
   Future<List<ReciterEditionModel>> fetchReciters({
     List<String>? allowedCodes,
     String? requiredType,
@@ -116,9 +101,7 @@ class QuranApiClient {
         .toList();
   }
 
-  /// Fetches all ayahs (verses) for a given [surahNumber].
-  ///
-  /// Returns a list of [AyahModel] objects parsed from the API response.
+  /// Ambil daftar ayat buat satu surah tertentu dari API.
   Future<List<AyahModel>> fetchSurahAyahs(int surahNumber) async {
     final uri = Uri.parse('$_baseUrl/surah/$surahNumber');
     final response = await _client.get(uri);

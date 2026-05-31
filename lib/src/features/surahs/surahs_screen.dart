@@ -11,12 +11,6 @@ import 'package:quran_music/src/features/surahs/bloc/surahs_cubit.dart';
 import 'package:quran_music/src/features/surahs/bloc/surahs_state.dart';
 import 'package:quran_music/src/features/surahs/surah_detail_screen.dart';
 
-/// Screen listing all 114 surahs with a search field for filtering by name,
-/// number, or translation.
-///
-/// Listens to [SurahsState] via [BlocBuilder] and renders each surah as a
-/// [_SurahCard]. Tapping a card navigates to [SurahDetailScreen]. A
-/// [MiniPlayerBar] is shown at the bottom.
 class SurahsScreen extends StatefulWidget {
   const SurahsScreen({super.key});
 
@@ -24,13 +18,12 @@ class SurahsScreen extends StatefulWidget {
   State<SurahsScreen> createState() => _SurahsScreenState();
 }
 
-/// Manages the local search query and filters the surah list in real time.
 class _SurahsScreenState extends State<SurahsScreen> {
   final TextEditingController _searchController = TextEditingController();
 
-  /// The current search query used to filter the surah list.
   String _query = '';
 
+  /// Pasang listener biar [query] keupdate otomatis setiap user ngetik.
   @override
   void initState() {
     super.initState();
@@ -41,6 +34,7 @@ class _SurahsScreenState extends State<SurahsScreen> {
     });
   }
 
+  /// Bersihin [TextEditingController] biar gak bocor memori.
   @override
   void dispose() {
     _searchController.dispose();
@@ -116,8 +110,6 @@ class _SurahsScreenState extends State<SurahsScreen> {
   }
 }
 
-/// A local search [TextField] for filtering surahs by name, number, or
-/// translation.
 class _SearchField extends StatelessWidget {
   final TextEditingController controller;
 
@@ -146,13 +138,7 @@ class _SearchField extends StatelessWidget {
   }
 }
 
-/// A card representing a single surah in the list.
-///
-/// Displays the surah number, English name, translation/ayah count, and
-/// Arabic name. Indicates via a gold equalizer icon when this surah is
-/// currently playing. Tapping navigates to [SurahDetailScreen].
 class _SurahCard extends StatelessWidget {
-  /// The surah data to display.
   final SurahModel item;
 
   const _SurahCard({required this.item});
@@ -236,9 +222,7 @@ class _SurahCard extends StatelessWidget {
   }
 }
 
-/// A circular badge showing the surah number.
 class _IndexBadge extends StatelessWidget {
-  /// The surah number (1–114).
   final int index;
 
   const _IndexBadge({required this.index});

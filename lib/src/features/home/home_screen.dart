@@ -9,11 +9,6 @@ import 'package:quran_music/src/features/player/bloc/player_cubit.dart';
 import 'package:quran_music/src/features/player/bloc/player_state.dart';
 import 'package:quran_music/src/features/shared/widgets/appbar_widget.dart';
 
-/// The home/player screen showing album artwork, surah/reciter info, an
-/// animated waveform visualization, a seek slider, and playback controls.
-///
-/// Uses [BlocBuilder] to reactively display [PlayerState] changes for the
-/// current track title, reciter name, and play/pause state.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -68,7 +63,6 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// Renders the play-button artwork image centered in a rounded container.
 class _Artwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -86,8 +80,6 @@ class _Artwork extends StatelessWidget {
   }
 }
 
-/// Animated waveform visualization with seven bars whose heights oscillate
-/// when the player is active.
 class _Waveform extends StatefulWidget {
   const _Waveform();
 
@@ -95,14 +87,14 @@ class _Waveform extends StatefulWidget {
   State<_Waveform> createState() => _WaveformState();
 }
 
-/// Manages the [AnimationController] that drives the waveform animation.
+
 class _WaveformState extends State<_Waveform>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
-  /// Base heights (in logical pixels) for the seven waveform bars.
   final List<double> _baseHeights = [34, 54, 80, 62, 80, 54, 34];
 
+  /// Bikin animasi waveform jalan terus-menerus pas pertama kali widget aktif.
   @override
   void initState() {
     super.initState();
@@ -112,6 +104,7 @@ class _WaveformState extends State<_Waveform>
     )..repeat();
   }
 
+  /// Bersihin [AnimationController] biar gak bocor memori pas widget dihancurin.
   @override
   void dispose() {
     _controller.dispose();
@@ -152,16 +145,14 @@ class _WaveformState extends State<_Waveform>
     );
   }
 
-  /// Computes the animated height of a single bar using a sine wave
-  /// offset by [index].
+  /// Hitung tinggi animasi satu bar waveform pake gelombang sinus.
   double _waveHeight(double baseHeight, double phase, int index) {
     final offset = phase + (index * 0.8);
     final amplitude = 0.55 + 0.45 * math.sin(offset).abs();
     return baseHeight * amplitude;
   }
 
-  /// Returns the [Color] for the bar at [index], with the center bar (index 3)
-  /// highlighted in gold and outer bars fading to emerald.
+  /// Tentukan warna bar waveform: tengah warna gold, pinggir makin pudar.
   Color _waveColor(int index) {
     if (index == 3) {
       return AppColors.gold;
@@ -176,12 +167,9 @@ class _WaveformState extends State<_Waveform>
   }
 }
 
-/// A single vertical bar in the waveform visualization.
 class _WaveBar extends StatelessWidget {
-  /// The height of the bar in logical pixels.
   final double height;
 
-  /// The fill color of the bar.
   final Color color;
 
   const _WaveBar({required this.height, required this.color});
@@ -202,10 +190,6 @@ class _WaveBar extends StatelessWidget {
   }
 }
 
-/// A current-time / total-duration label pair with a seek slider.
-///
-/// The slider value is bound to [PlayerState.position] and calls
-/// [PlayerCubit.seek] on change.
 class _ProgressSection extends StatelessWidget {
   const _ProgressSection();
 
@@ -259,7 +243,6 @@ class _ProgressSection extends StatelessWidget {
     );
   }
 
-  /// Formats [duration] as `MM:SS`.
   String _formatTime(Duration duration) {
     final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
     final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
@@ -267,11 +250,6 @@ class _ProgressSection extends StatelessWidget {
   }
 }
 
-/// Previous, play/pause, and next buttons centered below the progress slider.
-///
-/// The play button shows a loading spinner while [PlayerState.isLoading] is
-/// `true`. Default surah and reciter values are used when no surah is loaded
-/// yet.
 class _PlaybackControls extends StatelessWidget {
   const _PlaybackControls();
 
