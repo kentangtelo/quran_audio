@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:quran_music/src/app/app_bootstrap.dart';
 import 'package:quran_music/src/app/app_bottom_nav.dart';
 import 'package:quran_music/src/core/di/app_dependencies.dart';
 import 'package:quran_music/src/features/home/home_screen.dart';
@@ -27,6 +28,7 @@ class _AppShellState extends State<AppShell> {
       providers: [
         BlocProvider(
           create: (_) => PlayerCubit(
+            AppBootstrap.audioHandler,
             AppDependencies.audioPlayer,
             AppDependencies.quranApiClient,
           ),

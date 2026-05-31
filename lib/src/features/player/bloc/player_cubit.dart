@@ -1,17 +1,20 @@
 import 'dart:async';
 
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart' as ja;
 
+import 'package:quran_music/src/core/audio/audio_player_handler.dart';
 import 'package:quran_music/src/data/datasources/quran_api_client.dart';
 import 'package:quran_music/src/features/player/bloc/player_state.dart';
 
 class PlayerCubit extends Cubit<PlayerState> {
-  PlayerCubit(this._player, this._client) : super(PlayerState.initial()) {
+  PlayerCubit(this._handler, this._player, this._client)
+      : super(PlayerState.initial()) {
     _playerStateSub = _player.playerStateStream.listen((playerState) {
       final isLoading =
           playerState.processingState == ja.ProcessingState.loading ||
-          playerState.processingState == ja.ProcessingState.buffering;
+              playerState.processingState == ja.ProcessingState.buffering;
       emit(
         state.copyWith(isLoading: isLoading, isPlaying: playerState.playing),
       );
@@ -28,13 +31,14 @@ class PlayerCubit extends Cubit<PlayerState> {
     });
 
     _indexSub = _player.currentIndexStream.listen((index) {
-      if (index == null || index < 0 || index >= _ayahNumbers.length) {
+      if (index == null || index < 0 || index >= _ayahNumbersInSurah.length) {
         return;
       }
       emit(state.copyWith(ayahNumberInSurah: _ayahNumbersInSurah[index]));
     });
   }
 
+  final AudioPlayerHandler _handler;
   final ja.AudioPlayer _player;
   final QuranApiClient _client;
   StreamSubscription<ja.PlayerState>? _playerStateSub;
@@ -75,19 +79,33 @@ class PlayerCubit extends Cubit<PlayerState> {
       _ayahNumbers = ayahs.map((ayah) => ayah.number).toList();
       _ayahNumbersInSurah = ayahs.map((ayah) => ayah.numberInSurah).toList();
 
-      final sources = _ayahNumbers
-          .map(
-            (ayahNumber) => ja.AudioSource.uri(
-              Uri.parse(
-                QuranApiClient.buildAyahAudioUrl(
-                  ayahNumber: ayahNumber,
-                  reciterCode: reciterCode,
-                  bitrate: bitrate,
-                ),
-              ),
-            ),
-          )
-          .toList();
+      final sources = <ja.AudioSource>[];
+      final mediaItems = <MediaItem>[];
+      for (int i = 0; i < _ayahNumbers.length; i++) {
+        final ayahNumber = _ayahNumbers[i];
+        final ayahInSurah = _ayahNumbersInSurah[i];
+        final url = QuranApiClient.buildAyahAudioUrl(
+          ayahNumber: ayahNumber,
+          reciterCode: reciterCode,
+          bitrate: bitrate,
+        );
+        final mediaItem = MediaItem(
+          id: '$ayahNumber',
+          title: surahName,
+          artist: reciterName,
+          album: 'Al-Quran',
+          displayTitle: surahName,
+          displaySubtitle: '$reciterName \u2022 Ayah $ayahInSurah',
+          extras: {'url': url},
+        );
+        mediaItems.add(mediaItem);
+        sources.add(ja.AudioSource.uri(Uri.parse(url), tag: mediaItem));
+      }
+
+      _handler.queue.add(mediaItems);
+      if (mediaItems.isNotEmpty) {
+        _handler.mediaItem.add(mediaItems[0]);
+      }
 
       await _player.setAudioSource(
         ja.ConcatenatingAudioSource(children: sources),
@@ -111,9 +129,7 @@ class PlayerCubit extends Cubit<PlayerState> {
   }
 
   void clearError() {
-    if (state.errorMessage == null) {
-      return;
-    }
+    if (state.errorMessage == null) return;
     emit(state.copyWith(errorMessage: null));
   }
 
@@ -133,9 +149,7 @@ class PlayerCubit extends Cubit<PlayerState> {
       reciterCode: reciterCode,
       reciterName: reciterName,
     );
-    if (!loaded) {
-      return;
-    }
+    if (!loaded) return;
     await _player.play();
   }
 
@@ -153,9 +167,7 @@ class PlayerCubit extends Cubit<PlayerState> {
         reciterCode: reciterCode,
         reciterName: reciterName,
       );
-      if (!loaded) {
-        return;
-      }
+      if (!loaded) return;
     }
 
     final safeIndex = ayahNumberInSurah <= 1 ? 0 : ayahNumberInSurah - 1;
@@ -184,9 +196,7 @@ class PlayerCubit extends Cubit<PlayerState> {
         reciterCode: reciterCode,
         reciterName: reciterName,
       );
-      if (!loaded) {
-        return;
-      }
+      if (!loaded) return;
     }
 
     await _player.play();

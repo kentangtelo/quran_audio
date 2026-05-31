@@ -4,7 +4,9 @@ import 'package:quran_music/src/data/datasources/quran_api_client.dart';
 
 class AppDependencies {
   static final QuranApiClient quranApiClient = QuranApiClient();
-  static final AudioPlayer audioPlayer = AudioPlayer();
+  static late final AudioPlayer audioPlayer;
 
-  static Future<void> init() async {}
+  static void init() {
+    audioPlayer = AudioPlayer();
+  }
 }

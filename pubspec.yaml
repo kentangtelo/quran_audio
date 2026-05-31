@@ -16,6 +16,9 @@ dependencies:
   http: ^1.2.2
   just_audio: ^0.9.38
   shared_preferences: ^2.3.2
+  audio_service: ^0.18.18
+  rxdart: ^0.28.0
+  permission_handler: ^12.0.2
 
 dev_dependencies:
   flutter_test:
