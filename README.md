@@ -2,21 +2,14 @@
 
 > **Al-Quran Audio Player** — A beautiful Flutter application for listening to Quran recitations from renowned reciters worldwide.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Flutter-3.9%2B-blue?logo=flutter" alt="Flutter">
-  <img src="https://img.shields.io/badge/Dart-3.9%2B-blue?logo=dart" alt="Dart">
-  <img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web%20%7C%20Desktop-lightgrey" alt="Platform">
-  <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
-</p>
-
 ---
 
 ## 📱 Screenshots
 
 > _Screenshots coming soon._
 
-| Home | Search | Surahs |
-|:----:|:------:|:------:|
+|                         Home                         |                    Search                     |                 Surahs                 |
+| :--------------------------------------------------: | :-------------------------------------------: | :------------------------------------: |
 | Player with waveform animation and playback controls | Search surahs and reciters with smart scoring | Browse all 114 surahs with detail view |
 
 ---
@@ -37,18 +30,18 @@
 
 ## 🛠 Tech Stack
 
-| Category | Technology |
-|----------|------------|
-| **Framework** | [Flutter](https://flutter.dev) 3.9+ |
-| **Language** | [Dart](https://dart.dev) 3.9+ |
-| **State Management** | [flutter_bloc](https://pub.dev/packages/flutter_bloc) 9.1+ (Cubit) |
-| **Audio Player** | [just_audio](https://pub.dev/packages/just_audio) 0.9+ |
-| **Background Audio** | [audio_service](https://pub.dev/packages/audio_service) 0.18+ |
-| **HTTP Client** | [http](https://pub.dev/packages/http) 1.2+ |
-| **Reactive Streams** | [rxdart](https://pub.dev/packages/rxdart) 0.28+ |
-| **Local Storage** | [shared_preferences](https://pub.dev/packages/shared_preferences) 2.3+ |
-| **Permissions** | [permission_handler](https://pub.dev/packages/permission_handler) 12.0+ |
-| **Testing** | flutter_test, [mocktail](https://pub.dev/packages/mocktail), [bloc_test](https://pub.dev/packages/bloc_test) |
+| Category             | Technology                                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Framework**        | [Flutter](https://flutter.dev) 3.9+                                                                          |
+| **Language**         | [Dart](https://dart.dev) 3.9+                                                                                |
+| **State Management** | [flutter_bloc](https://pub.dev/packages/flutter_bloc) 9.1+ (Cubit)                                           |
+| **Audio Player**     | [just_audio](https://pub.dev/packages/just_audio) 0.9+                                                       |
+| **Background Audio** | [audio_service](https://pub.dev/packages/audio_service) 0.18+                                                |
+| **HTTP Client**      | [http](https://pub.dev/packages/http) 1.2+                                                                   |
+| **Reactive Streams** | [rxdart](https://pub.dev/packages/rxdart) 0.28+                                                              |
+| **Local Storage**    | [shared_preferences](https://pub.dev/packages/shared_preferences) 2.3+                                       |
+| **Permissions**      | [permission_handler](https://pub.dev/packages/permission_handler) 12.0+                                      |
+| **Testing**          | flutter_test, [mocktail](https://pub.dev/packages/mocktail), [bloc_test](https://pub.dev/packages/bloc_test) |
 
 ---
 
@@ -76,12 +69,12 @@ The project follows a **feature-first, clean-layered architecture**:
 
 ### Layer Responsibilities
 
-| Layer | Purpose |
-|-------|---------|
-| **App** | Application bootstrap (`AppBootstrap`), routing (`AppRouter`), shell with bottom navigation (`AppShell`, `AppBottomNav`) |
-| **Features** | Feature-specific UI and business logic. Each feature is self-contained with its own `bloc/` (Cubit + State) and screens/widgets |
-| **Core** | Cross-cutting concerns: `AudioPlayerHandler` (audio_service integration), `AppDependencies` (DI container), `AppTheme`/`AppColors` (theming) |
-| **Data** | API client (`QuranApiClient`) and data models (`SurahModel`, `AyahModel`, `ReciterEditionModel`) |
+| Layer        | Purpose                                                                                                                                      |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **App**      | Application bootstrap (`AppBootstrap`), routing (`AppRouter`), shell with bottom navigation (`AppShell`, `AppBottomNav`)                     |
+| **Features** | Feature-specific UI and business logic. Each feature is self-contained with its own `bloc/` (Cubit + State) and screens/widgets              |
+| **Core**     | Cross-cutting concerns: `AudioPlayerHandler` (audio_service integration), `AppDependencies` (DI container), `AppTheme`/`AppColors` (theming) |
+| **Data**     | API client (`QuranApiClient`) and data models (`SurahModel`, `AyahModel`, `ReciterEditionModel`)                                             |
 
 ### State Management
 
@@ -310,18 +303,18 @@ The app uses the free [alquran.cloud](https://alquran.cloud/api) REST API for me
 
 ### Endpoints Used
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `GET /v1/surah` | `fetchSurahs()` | Get all 114 surahs |
-| `GET /v1/surah/{number}` | `fetchSurahAyahs(number)` | Get all ayahs in a surah |
-| `GET /v1/edition?format=audio&language=ar` | `fetchReciters()` | Get available audio editions |
+| Endpoint                                   | Method                    | Description                  |
+| ------------------------------------------ | ------------------------- | ---------------------------- |
+| `GET /v1/surah`                            | `fetchSurahs()`           | Get all 114 surahs           |
+| `GET /v1/surah/{number}`                   | `fetchSurahAyahs(number)` | Get all ayahs in a surah     |
+| `GET /v1/edition?format=audio&language=ar` | `fetchReciters()`         | Get available audio editions |
 
 ### Audio CDN URLs
 
-| Type | URL Pattern |
-|------|------------|
-| Full Surah | `https://cdn.islamic.network/quran/audio-surah/{bitrate}/{reciterCode}/{surahNumber}.mp3` |
-| Single Ayah | `https://cdn.islamic.network/quran/audio/{bitrate}/{reciterCode}/{ayahNumber}.mp3` |
+| Type        | URL Pattern                                                                               |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| Full Surah  | `https://cdn.islamic.network/quran/audio-surah/{bitrate}/{reciterCode}/{surahNumber}.mp3` |
+| Single Ayah | `https://cdn.islamic.network/quran/audio/{bitrate}/{reciterCode}/{ayahNumber}.mp3`        |
 
 Default bitrate is **128 kbps**.
 
@@ -329,58 +322,29 @@ Default bitrate is **128 kbps**.
 
 ## 🎙️ Supported Reciters
 
-| # | Identifier | Reciter |
-|:-:|------------|---------|
-| 1 | `ar.abdulbasitmurattal` | Abdul Basit (Murattal) |
-| 2 | `ar.abdullahbasfar` | Abdullah Basfar |
-| 3 | `ar.abdulsamad` | Abdul Samad |
-| 4 | `ar.abdurrahmaansudais` | Abdurrahmaan As-Sudais |
-| 5 | `ar.ahmedajamy` | Ahmed Al-Ajamy |
-| 6 | `ar.alafasy` | Mishary Rashid Alafasy |
-| 7 | `ar.aymanswoaid` | Ayman Sowaid |
-| 8 | `ar.hanirifai` | Hani Ar-Rifai |
-| 9 | `ar.hudhaify` | Ali Al-Hudhaify |
-| 10 | `ar.husary` | Mahmoud Khalil Al-Husary |
-| 11 | `ar.husarymujawwad` | Al-Husary (Mujawwad) |
-| 12 | `ar.ibrahimakhbar` | Ibrahim Al-Akhbar |
-| 13 | `ar.mahermuaiqly` | Maher Al-Muaiqly |
-| 14 | `ar.minshawi` | Mohamed Siddiq Al-Minshawi |
-| 15 | `ar.minshawimujawwad` | Al-Minshawi (Mujawwad) |
-| 16 | `ar.muhammadayyoub` | Muhammad Ayyoub |
-| 17 | `ar.muhammadjibreel` | Muhammad Jibreel |
-| 18 | `ar.parhizgar` | Parhizgar |
-| 19 | `ar.saoodshuraym` | Saood Ash-Shuraym |
-| 20 | `ar.shaatree` | Abu Bakr Ash-Shatree |
+|  #  | Identifier              | Reciter                    |
+| :-: | ----------------------- | -------------------------- |
+|  1  | `ar.abdulbasitmurattal` | Abdul Basit (Murattal)     |
+|  2  | `ar.abdullahbasfar`     | Abdullah Basfar            |
+|  3  | `ar.abdulsamad`         | Abdul Samad                |
+|  4  | `ar.abdurrahmaansudais` | Abdurrahmaan As-Sudais     |
+|  5  | `ar.ahmedajamy`         | Ahmed Al-Ajamy             |
+|  6  | `ar.alafasy`            | Mishary Rashid Alafasy     |
+|  7  | `ar.aymanswoaid`        | Ayman Sowaid               |
+|  8  | `ar.hanirifai`          | Hani Ar-Rifai              |
+|  9  | `ar.hudhaify`           | Ali Al-Hudhaify            |
+| 10  | `ar.husary`             | Mahmoud Khalil Al-Husary   |
+| 11  | `ar.husarymujawwad`     | Al-Husary (Mujawwad)       |
+| 12  | `ar.ibrahimakhbar`      | Ibrahim Al-Akhbar          |
+| 13  | `ar.mahermuaiqly`       | Maher Al-Muaiqly           |
+| 14  | `ar.minshawi`           | Mohamed Siddiq Al-Minshawi |
+| 15  | `ar.minshawimujawwad`   | Al-Minshawi (Mujawwad)     |
+| 16  | `ar.muhammadayyoub`     | Muhammad Ayyoub            |
+| 17  | `ar.muhammadjibreel`    | Muhammad Jibreel           |
+| 18  | `ar.parhizgar`          | Parhizgar                  |
+| 19  | `ar.saoodshuraym`       | Saood Ash-Shuraym          |
+| 20  | `ar.shaatree`           | Abu Bakr Ash-Shatree       |
 
 All reciters are `versebyverse` type (individual ayah audio files), fetched from the `ar.*` editions of the API.
 
 ---
-
-## 🤝 Contributing
-
-Contributions are welcome! Here's how you can help:
-
-1. **Fork** the repository
-2. **Create** a feature branch (`git checkout -b feature/amazing-feature`)
-3. **Commit** your changes (`git commit -m 'Add amazing feature'`)
-4. **Push** to the branch (`git push origin feature/amazing-feature`)
-5. **Open** a Pull Request
-
-### Guidelines
-
-- Follow the existing code style and project structure
-- Write or update tests for new features
-- Ensure `flutter analyze` passes with no issues
-- Keep PRs focused on a single feature or fix
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
----
-
-<p align="center">
-  <sub>Made with ❤️ and Flutter</sub>
-</p>

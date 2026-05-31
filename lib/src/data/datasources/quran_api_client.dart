@@ -104,6 +104,7 @@ class QuranApiClient {
   /// Ambil daftar ayat buat satu surah tertentu dari API.
   Future<List<AyahModel>> fetchSurahAyahs(int surahNumber) async {
     final uri = Uri.parse('$_baseUrl/surah/$surahNumber');
+    log("uri: $uri");
     final response = await _client.get(uri);
 
     if (response.statusCode != 200) {
@@ -113,6 +114,10 @@ class QuranApiClient {
     final payload = jsonDecode(response.body) as Map<String, dynamic>;
     final data = payload['data'] as Map<String, dynamic>;
     final ayahs = data['ayahs'] as List<dynamic>;
+
+    log("data: $data");
+
+    log("ayahs $ayahs");
 
     return ayahs
         .map((item) => AyahModel.fromJson(item as Map<String, dynamic>))
